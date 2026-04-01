@@ -31,12 +31,8 @@ class PokeRedEnv(Env):
 
         self.pyboy = PyBoy(
             gb_path,
-            debugging=False,
-            disable_input=False,
-            window_type="headless" if self.headless else "SDL2",
+            window="null" if self.headless else "SDL2",
         )
-
-        self.screen = self.pyboy.botsupport_manager().screen()
 
         self.reset_count = 0
 
@@ -125,7 +121,7 @@ class PokeRedEnv(Env):
         self.seen_coords = {}
 
     def render(self, reduce_res=True):
-        game_pixels_render = self.screen.screen_ndarray()[:,:,0]  # (144, 160)
+        game_pixels_render = self.pyboy.screen.ndarray[:,:,0]  # (144, 160)
         if reduce_res:
             game_pixels_render = (
                 downscale_local_mean(
@@ -198,17 +194,17 @@ class PokeRedEnv(Env):
         # press button then release after some steps
         self.pyboy.send_input(self.valid_actions[action])
         # disable rendering when we don't need it
-        if self.headless:
-            self.pyboy._rendering(False)
+        render_screen = not self.headless
+        press_step = 8
+        
         for i in range(self.act_freq):
             # release action, so they are stateless
-            if i == 8:
+            if i == press_step:
                 # release button
                 self.pyboy.send_input(self.release_actions[action])
-            if i == self.act_freq - 1:
-                # rendering must be enabled on the tick before frame is needed
-                self.pyboy._rendering(True)
-            self.pyboy.tick()
+            # render on last frame
+            is_last = (i == self.act_freq - 1)
+            self.pyboy.tick(1, render_screen or is_last)
 
     def append_agent_stats(self, action):
         x_pos, y_pos, map_n = self.get_game_coords()
@@ -276,7 +272,7 @@ class PokeRedEnv(Env):
         return done
 
     def read_m(self, addr):
-        return self.pyboy.get_memory_value(addr)
+        return self.pyboy.memory[addr]
 
     def read_bit(self, addr, bit: int) -> bool:
         # add padding so zero will read '0b100000000' instead of '0b0'

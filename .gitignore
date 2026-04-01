@@ -1,14 +1,43 @@
-__pycache__
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv*/
+.python-version
+
+# Environment / secrets
+.env
+*.pem
+
+# macOS
 .DS_Store
-rollouts
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Game ROMs & states
 *.gb
 *.ram
-.ipynb_checkpoints
-raw_documentation
-*.pem
-_autoplay.mp4
-session_*
-.env
+*.state
 PokemonRed.gb.state
-venv*
-.python-version
+
+# Training artifacts
+rollouts/
+runs/
+session_*
+wandb/
+
+# TensorBoard
+*.tfevents*
+
+# Media
+_autoplay.mp4
+
+# Misc
+raw_documentation
